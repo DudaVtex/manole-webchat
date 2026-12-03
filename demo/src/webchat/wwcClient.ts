@@ -290,6 +290,15 @@ export class WwcClient {
     return this.send({ type: 'get_pdp_starters', from: this.opts.from, data });
   }
 
+  /**
+   * Tags the shopper's orderForm with where the sale came from, the way the
+   * official widget does: `{type:"send_utm", data:{vtex_account,
+   * order_form_id, utm_source}}`. The socket answers `utm_sent` / `utm_error`.
+   */
+  sendUtm(data: { vtex_account: string; order_form_id: string; utm_source: string }): boolean {
+    return this.send({ type: 'send_utm', data });
+  }
+
   setCustomField(key: string, value: string): boolean {
     return this.send({ type: 'set_custom_field', data: { key, value } });
   }

@@ -135,6 +135,8 @@ export function useWwcChat({ from, channelUuid, socketUrl, flowsOrigin, collectV
           return;
 
         case 'error':
+          // A failed UTM tag is invisible to the shopper.
+          if (typeof frame.error === 'string' && /utm/i.test(frame.error)) return;
           // A failed starters request is not the shopper's problem: no banner,
           // and the panel falls back to its own quick messages at once.
           if (typeof frame.error === 'string' && frame.error.includes('starters')) {
@@ -290,6 +292,12 @@ export function useWwcChat({ from, channelUuid, socketUrl, flowsOrigin, collectV
     [appendTurn, takePendingFields],
   );
 
+  const sendUtm = useCallback(
+    (data: { vtex_account: string; order_form_id: string; utm_source: string }) =>
+      clientRef.current?.sendUtm(data) ?? false,
+    [],
+  );
+
   const requestStarters = useCallback(
     (data: { account: string; linkText: string; productPath?: string; productName?: string }) => {
       setStarters([]);
@@ -303,6 +311,7 @@ export function useWwcChat({ from, channelUuid, socketUrl, flowsOrigin, collectV
     starters,
     startersAnswered,
     requestStarters,
+    sendUtm,
     messages,
     waiting: waitingOnScreen,
     error,
