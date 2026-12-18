@@ -257,6 +257,8 @@ export default function App({ config }: { config: AppConfig }) {
   }, [bisEnabled, slug, config.socketUrl, config.channelUuid]);
 
   const activeBisOffer = bisOffer && bisOffer.slug === slug ? bisOffer : null;
+  // Only "Avise-me" floats above the launcher; the quick messages live inside
+  // the chat, under the greeting (Thread).
   const chips: { label: string; onClick: () => void }[] = activeBisOffer
     ? [
         {
@@ -267,7 +269,7 @@ export default function App({ config }: { config: AppConfig }) {
           },
         },
       ]
-    : starterList.map(({ label, text }) => ({ label, onClick: () => sendStarter(text) }));
+    : [];
 
   const showStarters =
     startersShown && !startersClosed && !open && !hostCartOpen && messages.length === 0 && chips.length > 0 && !bisFormOpen;
@@ -282,7 +284,6 @@ export default function App({ config }: { config: AppConfig }) {
   }
 
   function sendStarter(text: string) {
-    closeStarters();
     setOpen(true);
     tag(UTM.CONV_STARTER);
     send(text, { fromStarter: true });
@@ -458,8 +459,8 @@ export default function App({ config }: { config: AppConfig }) {
       </button>
 
       {showStarters && (
-        <div className="krc-starters" role="group" aria-label="Mensagens rápidas">
-          <button type="button" className="krc-starters-close" onClick={closeStarters} aria-label="Fechar sugestões">
+        <div className="krc-starters" role="group" aria-label="Aviso de reposição">
+          <button type="button" className="krc-starters-close" onClick={closeStarters} aria-label="Fechar aviso">
             <CloseIcon size={12} />
           </button>
           {chips.map(({ label, onClick }) => (
@@ -533,6 +534,8 @@ export default function App({ config }: { config: AppConfig }) {
               disabled={isBlocked}
               cartMode={config.cartMode === 'link' ? 'link' : 'vtex'}
               storeOrigin={config.storeOrigin}
+              starters={starterList}
+              onStarter={sendStarter}
               onSend={send}
               onAddToCart={addToCart}
             />

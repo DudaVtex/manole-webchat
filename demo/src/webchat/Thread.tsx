@@ -152,6 +152,8 @@ export default function Thread({
   disabled,
   cartMode,
   storeOrigin,
+  starters = [],
+  onStarter,
   onSend,
   onAddToCart,
 }: {
@@ -162,6 +164,9 @@ export default function Thread({
   disabled: boolean;
   cartMode: 'vtex' | 'link';
   storeOrigin?: string;
+  /** Quick messages for the product page, under the greeting until the first message. */
+  starters?: { label: string; text: string }[];
+  onStarter?: (text: string) => void;
   onSend: (text: string) => void;
   onAddToCart: (product: ChatProduct) => Promise<boolean>;
 }) {
@@ -173,6 +178,15 @@ export default function Thread({
         <Avatar />
         <div className="krc-turn-body">
           <div className="krc-bubble">{greeting}</div>
+          {starters.length > 0 && messages.length === 0 && (
+            <div className="krc-quick-replies krc-starters-inline" role="group" aria-label="Mensagens rápidas">
+              {starters.map(({ label, text }) => (
+                <button type="button" key={label} onClick={() => (onStarter ?? onSend)(text)} disabled={disabled}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
