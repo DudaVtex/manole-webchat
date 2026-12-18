@@ -20,6 +20,7 @@ import CartNotice, { NOTICE_MS } from './CartNotice';
 import type { ChatProduct } from './mapMessage';
 import { resolveProductUrl } from './product';
 import { setCatalogMode, CatalogMode } from './catalog';
+import { tagOrderForm, UTM, UtmSource } from './utm';
 
 export interface AppConfig {
   socketUrl: string;
@@ -158,7 +159,7 @@ export default function App({ config }: { config: AppConfig }) {
   // Follow new messages only while the visitor is already at the bottom.
   const stickToBottom = useRef(true);
 
-  const { messages, waiting, error, status, sendMessage, sendAttachment, setError, starters: pdpStarters, startersAnswered, requestStarters } = useWwcChat({
+  const { messages, waiting, error, status, sendMessage, sendAttachment, setError, starters: pdpStarters, startersAnswered, requestStarters, sendUtm } = useWwcChat({
     from,
     channelUuid: config.channelUuid,
     socketUrl: config.socketUrl,
@@ -237,7 +238,8 @@ export default function App({ config }: { config: AppConfig }) {
   function sendStarter(text: string) {
     closeStarters();
     setOpen(true);
-    send(text);
+    tag(UTM.CONV_STARTER);
+    send(text, { fromStarter: true });
   }
 
   const recorder = useVoiceRecorder({
@@ -343,6 +345,7 @@ export default function App({ config }: { config: AppConfig }) {
     }
     try {
       await addProductToCart(item, 1);
+      tag(UTM.CART);
       setError(null);
       setNotice({ id: Date.now(), product });
       return true;
@@ -358,7 +361,12 @@ export default function App({ config }: { config: AppConfig }) {
     openHostCart();
   }
 
-  function send(text: string) {
+  /** Sale attribution on the shopper's orderForm (utm.ts). Never blocks the chat. */
+  function tag(source: UtmSource) {
+    void tagOrderForm(source, sendUtm, config.vtexAccount).catch(() => undefined);
+  }
+
+  function send(text: string, options: { fromStarter?: boolean } = {}) {
     if (!config.channelUuid) {
       setError('O visual desta demonstração está pronto. A conversa abre quando o UUID do canal WebChat for informado.');
       return;
@@ -366,6 +374,8 @@ export default function App({ config }: { config: AppConfig }) {
     // Sending is itself a request to see the newest turn.
     stickToBottom.current = true;
     sendMessage(text);
+    // A message from a quick message is already tagged as conv_starter.
+    if (!options.fromStarter) tag(UTM.ASSISTANT);
   }
 
   function submit() {

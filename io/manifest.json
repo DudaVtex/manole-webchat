@@ -1,7 +1,7 @@
 {
   "vendor": "manole",
   "name": "webchat-assistant",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "title": "Assistente Manole (WebChat)",
   "description": "Painel de WebChat da Weni com a marca Manole: catálogo em carrossel, mensagens rápidas nas páginas de produto e carrinho VTEX.",
   "builders": {
